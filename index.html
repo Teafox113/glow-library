@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#140f14"><title>微光書庫-2.5D PARALLAX 場景展示  (NB3xCODEX)</title>
+<meta name="description" content="在書架之間召喚小精靈、投擲水晶球，輕觸吊燈與天窗，為書庫點亮不同色彩。">
+<link rel="canonical" href="https://glow-library-7m4k.beanfox.chatgpt.site/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="微光書庫-2.5D PARALLAX 場景展示  (NB3xCODEX)">
+<meta property="og:description" content="點亮吊燈，召喚小精靈。傾斜手機，看彩色光粉在書架間飄散。">
+<meta property="og:url" content="https://glow-library-7m4k.beanfox.chatgpt.site/">
+<meta property="og:image" content="https://glow-library-7m4k.beanfox.chatgpt.site/library-glow.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="彩色小精靈帶著光粉，飛過亮著吊燈的書庫。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://glow-library-7m4k.beanfox.chatgpt.site/library-glow.jpg">
+<link rel="stylesheet" href="style.css"></head><body>
+<main><canvas id="gl" aria-label="微光書庫，點吊燈或天窗切換光線，上下拖曳調整亮度"></canvas><output id="dimmer" hidden></output></main>
+<div id="status" role="status">正在點亮書庫…</div>
+<nav aria-label="光影工具">
+<button data-tool="throw" title="投擲水晶球" aria-label="投擲水晶球"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="9" fill="url(#orb)" stroke="#fff3ce"/><defs><radialGradient id="orb" cx=".36" cy=".32" r=".7"><stop stop-color="white"/><stop offset=".6" stop-color="#ffd58d"/><stop offset="1" stop-color="#f59544"/></radialGradient></defs><path d="M10 15q1-5 6-5m2 12 2-3-2-2 3-3M5 4v6M2 7h6M26 21v6m-3-3h6"/></svg></button>
+<button data-tool="summon" title="召喚小精靈" aria-label="召喚小精靈"><svg viewBox="0 0 32 32"><g fill="#85e8fb" stroke="#d6ffff"><path d="M12 14Q-2 10 2 3Q10 3 12 14ZM20 14Q23 2 30 3Q31 11 20 14Z"/><circle cx="16" cy="20" r="9"/></g><path stroke="#19435c" d="M12 18v1m8-1v1m-6 3q2 2 4 0"/></svg></button>
+<button data-tool="light" title="拖曳打光" aria-label="拖曳打光"><svg viewBox="0 0 32 32"><path d="M4 28 19 13m-4 0 4 4M22 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#ffe19d"/><path d="M8 5v6M5 8h6m13 14v6m-3-3h6"/></svg></button>
+<button id="palette" aria-label="選擇光色" title="選擇光色" aria-expanded="false"><i></i></button>
+</nav>
+<div id="colors" hidden><strong id="color-title"></strong><div id="swatches"></div>
+<label>自訂色彩<input type="color" id="picker"></label><button id="rainbow">多彩輪替</button></div>
+<button id="open" aria-label="場景設定" title="場景設定" aria-expanded="false"><svg viewBox="0 0 32 32"><path d="M5 9h22M5 16h22M5 23h22"/><g fill="#342321"><circle cx="11" cy="9" r="3"/><circle cx="21" cy="16" r="3"/><circle cx="13" cy="23" r="3"/></g></svg></button>
+<aside id="settings" hidden><header><strong>場景設定</strong><button id="close" aria-label="關閉設定">×</button></header>
+<button id="tilt">啟用手機傾斜</button><button id="center">校正視角</button>
+<p id="motion" role="status">輕觸吊燈、天窗切換光線。雙指拖曳轉動視角，張開推近，捏合拉遠。</p>
+<details open><summary>吊燈與天窗</summary><p class="hint">輕點開關，按住光源往上拖變亮、往下拖變暗。</p><div id="fixture-controls"></div></details>
+<details><summary>光源與幾何</summary><div id="controls"></div><label>打光顏色<input id="color" type="color" value="#ffd9a1"></label></details>
+<details><summary>水晶球與小精靈</summary><section id="ball-panel">
+<h3 style="margin-top:20px">彈跳水晶球</h3>
+<p class="hint" id="ball-status"></p>
+<label>水晶球亮度<input id="ball-power" type="range" min="0" max="10" step=".1" value="5"></label>
+<label>重力強度<input id="ball-gravity" type="range" min="0" max="3" step=".05" value=".65"></label>
+<label>彈性<input id="ball-bounce" type="range" min=".2" max="1" step=".01" value=".88"></label>
+<button id="pause-balls">暫停彈跳</button><button id="clear-balls">清除水晶球</button>
+<p class="hint">滿額時替換最早的一顆。</p>
+</section>
+<section id="fairy-panel"><h3 style="margin-top:20px">小精靈</h3>
+<p class="hint" id="fairy-status"></p>
+<label>發光強度<input id="fairy-power" type="range" min="0" max="10" step=".1" value="3.6"></label>
+<label>飛行速度<input id="speed" type="range" min=".1" max="3" step=".1" value="1"></label>
+<button id="pause">暫停飛行</button><button id="regroup">重新召喚</button><button id="clear">清除精靈</button></section>
+</details>
+<details><summary>植被與檢視</summary><label>檢視<select id="view"><option value="0">即時打光</option><option value="1">底圖</option><option value="2">深度</option><option value="3">有效法線</option><option value="4">三角網格</option></select></label><label><input id="foliage" type="checkbox" checked>顯示植被</label><label>植被法線<select id="foliage-normals"><option value="1">提供的植被法線圖</option><option value="0">深度網格幾何法線</option></select></label><label><input id="foliage-flip" type="checkbox">反轉植被法線 Y</label><label>法線來源<select id="normals"><option value="0">深度網格幾何法線</option><option value="1" selected>校正貼圖與幾何法線混合</option></select></label><label><input id="flip" type="checkbox">反轉法線圖 Y</label></details>
+<footer><button id="reset">重設視角與光源</button><button id="export">匯出設定</button></footer></aside>
+<script type="module" src="scene.js?v=11"></script></body></html>
